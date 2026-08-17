@@ -211,23 +211,23 @@ export default function Login() {
                 {/* Icon */}
                 <div className="flex justify-center mb-6 mt-0">
                   <div className="w-[60px] h-[60px] bg-orange-50/80 rounded-full flex items-center justify-center text-[#E65C00]">
-                    <ICONS.otp fontSize="large" strokeWidth={2.5} />
+                    <ICONS.otp fontSize="medium" strokeWidth={2.5} />
                   </div>
                 </div>
               </div>
               
-              <h2 className="text-[26px] font-bold text-gray-900 text-left md:text-center mb-2 leading-tight px-1">
+              <h2 className="text-xl text-center font-bold text-gray-900 md:text-center mb-2 leading-tight px-1">
                 {t('verifyOtp')}
               </h2>
-              <p className="text-left md:text-center text-gray-500 text-[15px] mb-8 px-1 leading-relaxed">
+              <p className="text-center md:text-center text-gray-500 text-xs mb-8 px-1 leading-relaxed">
                 {t('otpSentTo').replace('{mobile}', '+91 ******' + mobile.slice(-4))}
               </p>
 
               <form onSubmit={handleVerifyOtp} className="mb-4">
-                <label className="block text-gray-600 font-bold mb-3 text-[15px] px-1">
+                <label className="block text-gray-600 font-bold mb-3 text-sm px-1">
                   {t('enterOtp')}
                 </label>
-                <div className={`relative flex items-center border ${otpError ? 'border-red-500' : 'border-gray-200 focus-within:border-[#E68A3D]'} rounded-2xl overflow-hidden transition-colors h-[64px] bg-white`}>
+                <div className={`relative flex items-left border ${otpError ? 'border-red-500' : 'border-gray-200 focus-within:border-[#E68A3D]'} rounded-2xl overflow-hidden transition-colors h-12 bg-white`}>
                   <input 
                     type="text"
                     value={otp}
@@ -235,7 +235,7 @@ export default function Login() {
                       setOtp(e.target.value.replace(/\D/g, '').slice(0, 6));
                       if (otpError) setOtpError('');
                     }}
-                    className="w-full bg-transparent px-6 h-full outline-none text-4xl text-center tracking-[0.6em] text-gray-900 font-bold placeholder:text-gray-300 placeholder:tracking-[0.6em]"
+                    className="w-full bg-transparent px-6 h-full text-left outline-none text-md tracking-[0.6em] text-gray-900 font-bold placeholder:text-gray-300 placeholder:tracking-[0.6em]"
                     placeholder="••••••"
                     maxLength={6}
                     autoFocus
@@ -249,7 +249,7 @@ export default function Login() {
                   <button 
                     type="submit"
                     disabled={loading || otp.length !== 6}
-                    className="w-full bg-[#E08538] text-white py-[18px] rounded-[14px] font-bold text-[17px] hover:bg-[#D57B30] transition-colors shadow-sm mb-6 disabled:opacity-70"
+                    className="w-full bg-[#E08538] text-white py-3 rounded-[14px] font-bold text-[17px] hover:bg-[#D57B30] transition-colors shadow-sm mb-6 disabled:opacity-70"
                   >
                     {loading ? 'Verifying...' : t('verifyAndContinue')}
                   </button>
@@ -258,7 +258,7 @@ export default function Login() {
                 {/* Resend OTP UI */}
                 <div className="flex justify-center items-center h-6 mb-2">
                   {timer > 0 ? (
-                    <p className="text-gray-500 text-[15px] font-medium">
+                    <p className="text-gray-500 text-sm font-medium">
                       {t('resendOtpIn').replace('{seconds}', timer.toString())}
                     </p>
                   ) : (
@@ -266,7 +266,7 @@ export default function Login() {
                       type="button" 
                       onClick={() => handleSendOtp()}
                       disabled={loading}
-                      className="text-[#E65C00] font-bold text-[15px] hover:underline"
+                      className="text-black font-medium text-sm hover:underline"
                     >
                       {t('resendOtp')}
                     </button>

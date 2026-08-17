@@ -33,6 +33,17 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
 import EditIcon from '@mui/icons-material/Edit';
 import CloseIcon from '@mui/icons-material/Close';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import CallOutlinedIcon from '@mui/icons-material/CallOutlined';
+import AssignmentIcon from '@mui/icons-material/Assignment';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import MicRoundedIcon from '@mui/icons-material/MicRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import StopRoundedIcon from '@mui/icons-material/StopRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import MicOffRoundedIcon from '@mui/icons-material/MicOffRounded';
+import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
 
 export const ICONS = {
   home: HomeIcon,
@@ -55,6 +66,7 @@ export const ICONS = {
   search: SearchIcon,
   location: LocationOnIcon,
   hello: WavingHandIcon,
+  content:ArticleOutlinedIcon,
   camera: CameraAltIcon,
   users: GroupOutlinedIcon,
   complaint: ReportProblemIcon,
@@ -70,5 +82,15 @@ export const ICONS = {
   sewakandrasub:StorefrontRoundedIcon,
   scheme:DescriptionIcon,
   sewakandra:DomainRoundedIcon,
-  login:LoginRoundedIcon
+  login:LoginRoundedIcon,
+  logout:LogoutOutlinedIcon,
+  emergencycall:CallOutlinedIcon,
+  mlareportcard:AssignmentIcon,
+  about:InfoOutlinedIcon,
+  mic: MicRoundedIcon,
+  micOff: MicOffRoundedIcon,
+  play: PlayArrowRoundedIcon,
+  stop: StopRoundedIcon,
+  checkCircle: CheckCircleRoundedIcon,
+  replay: ReplayRoundedIcon
 } as const;

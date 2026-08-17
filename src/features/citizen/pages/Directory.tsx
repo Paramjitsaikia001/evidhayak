@@ -6,108 +6,55 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import CallRoundedIcon from '@mui/icons-material/CallRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import EmergencyRoundedIcon from '@mui/icons-material/EmergencyRounded';
+import PageTransition from '../../../utils/pageTransition';
 
-// Mock Contacts
-const MOCK_CONTACTS = [
-  {
-    id: '1',
-    name: 'Police Control Room',
-    subtitle: 'Emergency Assistance',
-    phone: '100',
-    emergency: true,
-  },
-  {
-    id: '2',
-    name: 'Ambulance',
-    subtitle: 'Medical Emergency',
-    phone: '108',
-    emergency: true,
-  },
-  {
-    id: '3',
-    name: 'Fire Station',
-    subtitle: 'Fire & Rescue Services',
-    phone: '101',
-    emergency: true,
-  },
-  {
-    id: '4',
-    name: 'Disaster Management',
-    subtitle: 'State Control Room',
-    phone: '1070',
-    emergency: true,
-  },
-  {
-    id: '5',
-    name: 'Women Helpline',
-    subtitle: 'Support & Rescue',
-    phone: '1091',
-    emergency: true,
-  },
-  {
-    id: '6',
-    name: 'Child Helpline',
-    subtitle: 'Support for Children in distress',
-    phone: '1098',
-    emergency: true,
-  },
-  {
-    id: '7',
-    name: 'Cyber Crime Helpline',
-    subtitle: 'Report Cyber Frauds',
-    phone: '1930',
-    emergency: true,
-  },
-  {
-    id: '8',
-    name: 'DC Office, Kamrup (M)',
-    subtitle: 'District Administration',
-    phone: '0361-2364900',
-    emergency: false,
-  },
-  {
-    id: '9',
-    name: 'GMC Helpdesk',
-    subtitle: 'Guwahati Municipal Corporation',
-    phone: '8811007000',
-    emergency: false,
-  },
-  {
-    id: '10',
-    name: 'APDCL Helpline',
-    subtitle: 'Electricity Complaints',
-    phone: '1912',
-    emergency: false,
-  },
-];
+import Loader from '../../../components/common/Loader';
+import { directoryApi } from '../../../api/directoryApi';
+import type { Contact } from '../../../api/directoryApi';
 
 export default function Directory() {
   const { language } = useLanguage();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [filteredContacts, setFilteredContacts] = useState(MOCK_CONTACTS);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [filteredContacts, setFilteredContacts] = useState<Contact[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchContacts = async () => {
+      setIsLoading(true);
+      const res = await directoryApi.getContacts(language);
+      if (res.success && res.data) {
+        setContacts(res.data);
+        setFilteredContacts(res.data);
+      }
+      setIsLoading(false);
+    };
+    fetchContacts();
+  }, [language]);
 
   useEffect(() => {
     const q = query.toLowerCase().trim();
     if (q === '') {
-      setFilteredContacts(MOCK_CONTACTS);
+      setFilteredContacts(contacts);
     } else {
       setFilteredContacts(
-        MOCK_CONTACTS.filter(
+        contacts.filter(
           (c) =>
             c.name.toLowerCase().includes(q) ||
-            c.subtitle.toLowerCase().includes(q) ||
-            c.phone.includes(q)
+            (c.subtitle && c.subtitle.toLowerCase().includes(q)) ||
+            (c.phoneNumber && c.phoneNumber.includes(q))
         )
       );
     }
-  }, [query]);
+  }, [query, contacts]);
 
   const handleCall = (phone: string) => {
     window.location.href = `tel:${phone}`;
   };
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col font-poppins pb-20">
       {/* App Bar */}
       <div className="bg-[#F8F9FA] px-4 pt-4 pb-2 z-10 sticky top-0">
@@ -140,7 +87,11 @@ export default function Directory() {
 
       {/* Results Area */}
       <div className="flex-1 px-4 py-2">
-        {filteredContacts.length === 0 ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center h-40">
+            <Loader size={32} />
+          </div>
+        ) : filteredContacts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
               <ICONS.users className="text-gray-400 text-3xl" />
@@ -179,12 +130,12 @@ export default function Directory() {
                       </p>
                     )}
                     <p className="text-[13px] font-semibold text-[#8B7355] mt-1">
-                      {contact.phone}
+                      {contact.phoneNumber}
                     </p>
                   </div>
 
                   <button
-                    onClick={() => handleCall(contact.phone)}
+                    onClick={() => handleCall(contact.phoneNumber)}
                     className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center ml-2 shrink-0 hover:bg-orange-100 transition-colors"
                     aria-label="Call"
                   >
@@ -200,5 +151,6 @@ export default function Directory() {
         )}
       </div>
     </div>
+    </PageTransition>
   );
 }

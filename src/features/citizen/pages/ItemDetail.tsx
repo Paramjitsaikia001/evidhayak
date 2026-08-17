@@ -1,96 +1,56 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ICONS } from '../../../constants/icons';
-import { useLanguage } from '../../../contexts/LanguageContext';
 import { format } from 'date-fns';
+import { AccessTime } from '@mui/icons-material';
 
 export default function ItemDetail() {
   const navigate = useNavigate();
-  const { language } = useLanguage();
   const location = useLocation();
 
   // Retrieve dynamic item data passed via navigation state
   const item = location.state?.item;
 
-  // Fallback / mapping for UI
-  const detail = {
-    title: item?.title || 'Development Project / Scheme Detail',
-    description: item?.body || 'This is a detailed description of the project, scheme, or service. It provides comprehensive information on eligibility, benefits, and application procedures.',
-    date: item?.createdAt ? format(new Date(item.createdAt), 'MMMM dd, yyyy') : 'April 15, 2026',
-    status: item?.visible !== false ? 'Active' : 'Inactive',
-    category: item?.sectionName || item?.payload?.category || 'Welfare',
-    contact: '0361-2364900',
-    type: item?.type || item?.payload?.type || 'development'
-  };
+  // Format the date like "12 Aug 2026, 5:37 AM"
+  const formattedDate = item?.createdAt 
+    ? format(new Date(item.createdAt), "dd MMM yyyy, h:mm a") 
+    : '12 Aug 2026, 5:37 AM';
+
+  const title = item?.title || 'Ongoing Construction of Community Water Purification Plant';
+  const description = item?.body || 'To combat the issue of iron and arsenic contamination in our groundwater, the construction of a state-of-the-art Community Water Purification Plant has commenced near the daily market area. The civil works are 60% complete, and we expect the plant to be fully operational by the end of next month.';
 
   return (
     <div className="min-h-screen bg-white flex flex-col font-poppins pb-20">
-      {/* Header Image Area */}
-      <div className="relative h-64 bg-gray-200">
-        {item?.imageUrl ? (
-          <img src={item.imageUrl} alt={detail.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-r from-orange-400 to-[#E65C00]"></div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+      
+      {/* Top Header - Back Button */}
+      <div className="pt-6 px-4">
         <button 
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 w-10 h-10 bg-black/20 backdrop-blur-md text-white rounded-full flex items-center justify-center hover:bg-black/40 transition-colors"
+          className="w-10 h-10 flex items-center justify-start text-gray-900"
         >
-          <ICONS.leftside className="text-xl" />
+          <ICONS.leftside className="text-[22px]" />
         </button>
-        <div className="absolute bottom-4 left-4 right-4">
-          <span className="bg-brand-orange text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase mb-2 inline-block">
-            {detail.category}
-          </span>
-          <h1 className="text-xl font-bold text-white leading-tight">
-            {detail.title}
-          </h1>
-        </div>
       </div>
 
-      <div className="px-5 py-6">
-        {/* Meta Info */}
-        <div className="flex items-center gap-4 border-b border-gray-100 pb-5 mb-5">
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-0.5">Status</span>
-            <span className={`text-sm font-bold ${detail.status === 'Active' ? 'text-green-600' : 'text-gray-500'}`}>
-              {detail.status}
-            </span>
-          </div>
-          <div className="w-px h-8 bg-gray-200"></div>
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-0.5">Date</span>
-            <span className="text-sm font-bold text-gray-900">{detail.date}</span>
-          </div>
-        </div>
+      {/* Title */}
+      <div className="px-4 mt-2">
+        <h1 className="text-[22px] font-bold text-gray-900 leading-tight">
+          {title}
+        </h1>
+      </div>
 
-        {/* Content */}
-        <h3 className="text-[15px] font-bold text-gray-900 mb-2">
-          {language === 'as' ? 'বিৱৰণ' : 'Description'}
-        </h3>
-        <p className="text-[14px] text-gray-600 leading-relaxed mb-8 whitespace-pre-wrap">
-          {detail.description}
+      {/* Meta Date */}
+      <div className="px-4 mt-3 flex items-center text-gray-400 gap-1.5">
+        <AccessTime style={{ fontSize: 16 }} />
+        <span className="text-[13px]">{formattedDate}</span>
+      </div>
+
+      {/* Description Content */}
+      <div className="px-4 mt-6">
+        <p className="text-[15px] text-gray-600 leading-[1.6] whitespace-pre-wrap">
+          {description}
         </p>
-
-        {/* Action Call (Only for Services/Schemes) */}
-        {detail.type.toLowerCase() === 'service' || detail.type.toLowerCase() === 'sewa' ? (
-          <div className="bg-orange-50 rounded-2xl p-5 border border-orange-100">
-            <h4 className="font-bold text-brand-orange mb-1">
-              {language === 'as' ? 'অধিক জানিবলৈ' : 'Need more information?'}
-            </h4>
-            <p className="text-sm text-gray-600 mb-4">
-              Contact the department helpdesk for queries regarding this service.
-            </p>
-            <button
-              onClick={() => window.location.href = `tel:${detail.contact}`}
-              className="flex items-center justify-center w-full gap-2 bg-white text-gray-900 border border-gray-200 font-bold py-3 rounded-xl hover:bg-gray-50 transition-colors"
-            >
-              <ICONS.connect style={{ fontSize: 18 }} /> 
-              {language === 'as' ? 'যোগাযোগ কৰক' : 'Call Helpdesk'}
-            </button>
-          </div>
-        ) : null}
       </div>
+
     </div>
   );
 }

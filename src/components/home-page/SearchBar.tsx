@@ -14,7 +14,7 @@ export default function SearchBar() {
         <input 
           readOnly
           type="text" 
-          placeholder={t('searchLanguageHint')} 
+          placeholder={t('searchAnnouncements')} 
           className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl outline-none text-sm text-gray-700 placeholder-gray-400 shadow-sm transition-all"
         />
       </div>

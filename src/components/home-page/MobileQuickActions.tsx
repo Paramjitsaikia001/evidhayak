@@ -41,7 +41,7 @@ export default function MobileQuickActions({
           <motion.button
             key={action.id}
             whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/submit')}
+            onClick={() => navigate('/submit', { state: { type: action.id === 'grievance' ? 'GRIEVANCE' : action.id === 'suggestion' ? 'SUGGESTION' : 'EYE_SORE' } })}
             className={` rounded-3xl ${action.color} flex flex-col items-center justify-center p-4 snap-start shadow-sm flex-1 min-w-0`}
           >
             <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-3">

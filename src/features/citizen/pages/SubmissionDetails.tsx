@@ -5,6 +5,7 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { submissionsApi } from '../../../api/submissionsApi';
 import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import Loader from '../../../components/common/Loader';
+import PageTransition from '../../../utils/pageTransition';
 
 export default function SubmissionDetails() {
   const { id } = useParams<{ id: string }>();
@@ -57,6 +58,7 @@ export default function SubmissionDetails() {
   const displayTitle = (submission.subject && !isPathLike) ? submission.subject : (submission.categoryName || submission.subject);
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-gray-50 pb-20 font-poppins">
       {/* Header */}
       <div className="bg-white px-4 pt-4 pb-4 sticky top-0 z-10 shadow-sm">
@@ -149,5 +151,6 @@ export default function SubmissionDetails() {
 
       </div>
     </div>
+    </PageTransition>
   );
 }

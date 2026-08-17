@@ -3,7 +3,14 @@ import { useState } from "react";
 import FeaturedImg01 from "../../assets/images/01featured_image.png";
 import FeaturedImg02 from "../../assets/images/02featured_image.png";
 
-const slides = [
+interface HomeBanner {
+  id: string;
+  imageUrl: string;
+  actionUrl?: string;
+  title?: string;
+}
+
+const defaultSlides = [
   {
     image: FeaturedImg01,
     title: "Welcome to e-Vidhayak Dispur",
@@ -14,8 +21,16 @@ const slides = [
   },
 ];
 
-export default function HeroCarousel() {
+interface Props {
+  banners?: HomeBanner[];
+}
+
+export default function HeroCarousel({ banners }: Props) {
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = banners && banners.length > 0 
+    ? banners.map(b => ({ image: b.imageUrl, title: b.title || '' }))
+    : defaultSlides;
 
 
 
@@ -60,7 +75,7 @@ export default function HeroCarousel() {
             onClick={() => setCurrentSlide(index)}
             className={`rounded-full transition-all ${
               index === currentSlide
-                ? "w-6 h-2 bg-brand-orange"
+                ? "w-6 h-2 bg-brand-bg-secondary"
                 : "w-2 h-2 bg-gray-300"
             }`}
           />

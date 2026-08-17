@@ -27,6 +27,7 @@ export interface UserProfile {
   displayName?: string;
   epicNumber?: string;
   wardId?: string;
+  address?: string;
   status: string;
 }
 
@@ -47,6 +48,11 @@ export const authApi = {
 
   submitOnboarding: async (data: CitizenOnboardingRequest) => {
     const response = await axiosClient.post('/auth/citizen/onboarding', data);
+    return response.data.data;
+  },
+
+  updateOwnProfile: async (data: { displayName?: string; address?: string; wardId?: string; epicNumber?: string }) => {
+    const response = await axiosClient.patch('/users/me', data);
     return response.data.data;
   },
 };

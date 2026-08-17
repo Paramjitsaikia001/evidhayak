@@ -3,28 +3,43 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { feedApi } from '../../api/feedApi';
-import type { FeedItem } from '../../api/feedApi';
+import type { FeedItem, FeedCategory } from '../../api/feedApi';
 import { formatDistanceToNow } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../common/Loader';
 
-const filters = ['All', 'Drinking Water Supply', 'Education & Schools', 'Road & Infrastructure'];
-
 export default function LatestUpdates() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [categories, setCategories] = useState<FeedCategory[]>([]);
+  const [activeCategory, setActiveCategory] = useState<FeedCategory | null>(null);
   const { t, language } = useLanguage();
   const [updates, setUpdates] = useState<FeedItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+
+  // Fetch categories
+  useEffect(() => {
+    feedApi.getCategories(language).then(res => {
+      if (res.success && res.data) {
+        setCategories(res.data);
+      }
+    });
+  }, [language]);
 
   // Fetch feed items
   useEffect(() => {
     const loadFeed = async () => {
       setIsLoading(true);
       try {
-        const response = await feedApi.getFeed({
-          size: 10
-        });
+        const params: any = { size: 10 };
+        if (activeCategory) {
+          if (activeCategory.type === 'section') {
+            params.sectionId = activeCategory.id;
+          } else {
+            params.categoryId = activeCategory.id;
+          }
+        }
+        
+        const response = await feedApi.getFeed(params);
         if (response.success) {
           setUpdates(response.data.content);
         }
@@ -36,12 +51,10 @@ export default function LatestUpdates() {
     };
     
     loadFeed();
-  }, [language]); // Depend on language so it refetches via Accept-Language header
+  }, [language, activeCategory]);
 
-  // Filter logic
-  const filteredUpdates = activeFilter === 'All' 
-    ? updates 
-    : updates.filter(u => u.sectionName === activeFilter || u.payload?.category === activeFilter);
+  // We no longer need client-side filtering since the API handles it
+  const filteredUpdates = updates;
 
   const handleCardClick = (update: FeedItem) => {
     const routeType = update.payload?.type?.toLowerCase() || 'notice';
@@ -69,26 +82,34 @@ export default function LatestUpdates() {
           className="flex gap-2 overflow-x-auto pb-4 hide-scrollbar snap-x"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {filters.map((filter) => {
-          const isActive = activeFilter === filter;
-          // Use orange for 'All', blue for other active categories as seen in the mockup
-          const activeBg = filter === 'All' ? 'bg-brand-bg-secondary text-white border-brand-bg-secondary' : 'bg-brand-bg-secondary text-white border-brand-bg-secondary';
-          
-          return (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium snap-start shrink-0 transition-colors border ${
-                isActive 
-                  ? activeBg 
-                  : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
-              }`}
-            >
-              {filter === 'All' ? t('tabAll') : filter}
-            </button>
-          );
-        })}
-      </div>
+          <button
+            onClick={() => setActiveCategory(null)}
+            className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium snap-start shrink-0 transition-colors border ${
+              activeCategory === null
+                ? 'bg-brand-bg-secondary text-white border-brand-bg-secondary'
+                : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            {t('tabAll') || 'All'}
+          </button>
+          {categories.map((cat) => {
+            const isActive = activeCategory?.id === cat.id;
+            // You can also add color logic here if provided by the category or hardcode based on section
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(isActive ? null : cat)}
+                className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium snap-start shrink-0 transition-colors border ${
+                  isActive 
+                    ? 'bg-brand-bg-secondary text-white border-brand-bg-secondary'
+                    : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
 
       {/* Update Cards or Empty State */}
       <div className="flex flex-col gap-4 mt-2 min-h-[300px]">
@@ -138,7 +159,7 @@ export default function LatestUpdates() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex items-center justify-center h-40 text-gray-400 font-medium"
+                className="flex items-center justify-center h-40 text-gray-400 font-medium text-sm"
               >
                 {t('noUpdatesFound') || 'No updates found'}
               </motion.div>

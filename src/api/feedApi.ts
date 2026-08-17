@@ -34,6 +34,15 @@ export interface ApiResponse<T> {
   errors: any | null;
 }
 
+export interface FeedCategory {
+  id: string;
+  name: string;
+  type: string;
+  section: string;
+  sectionId?: string;
+  sectionName?: string;
+}
+
 export const feedApi = {
   getFeed: async (params?: {
     constituencyId?: string;
@@ -45,6 +54,12 @@ export const feedApi = {
     size?: number;
   }) => {
     const response = await axiosClient.get<ApiResponse<PageResponse<FeedItem>>>('/content/feed', { params });
+    return response.data;
+  },
+  getCategories: async (language?: string) => {
+    const response = await axiosClient.get<ApiResponse<FeedCategory[]>>('/content/feed/categories', {
+      headers: language ? { 'Accept-Language': language } : undefined
+    });
     return response.data;
   }
 };

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Use env var or default to local backend
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8085/api/v1';
+// Use env var (must start with VITE_)
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const axiosClient = axios.create({
   baseURL: API_BASE_URL,
@@ -19,7 +19,7 @@ axiosClient.interceptors.request.use(
     }
     
     const language = localStorage.getItem('app_language') || 'en';
-    if (config.headers) {
+    if (config.headers && !config.headers['Accept-Language']) {
       config.headers['Accept-Language'] = language;
     }
     

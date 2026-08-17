@@ -7,7 +7,7 @@ export default function BottomNav() {
   const { language } = useLanguage();
 
   return (
-    <div className="fixed bottom-0 w-full bg-white border-t border-gray-200 px-2 py-3 flex justify-between items-center z-50 pb-safe">
+    <div className="fixed bottom-0 w-full bg-white border-t border-gray-200 px-2 py-3 flex justify-between items-center z-40 pb-safe">
       <NavLink
         to="/home"
         className={({ isActive }) =>
@@ -24,8 +24,8 @@ export default function BottomNav() {
                 sx={{
                   "& path": {
                     fill: "none",
-                    strokeWidth:"2px",
-                    stroke:"currentColor"
+                    strokeWidth: "2px",
+                    stroke: "currentColor",
                   },
                 }}
                 className={
@@ -35,7 +35,9 @@ export default function BottomNav() {
                 }
               />
             </div>
-            <span className="text-[10px] font-medium">{AppStrings.get('navHome', language)}</span>
+            <span className="text-[10px] font-medium">
+              {AppStrings.get("navHome", language)}
+            </span>
           </>
         )}
       </NavLink>
@@ -59,7 +61,9 @@ export default function BottomNav() {
                 }
               />
             </div>
-            <span className="text-[10px] font-medium">{AppStrings.get('navConnect', language)}</span>
+            <span className="text-[10px] font-medium">
+              {AppStrings.get("navConnect", language)}
+            </span>
           </>
         )}
       </NavLink>
@@ -83,7 +87,9 @@ export default function BottomNav() {
                 }
               />
             </div>
-            <span className="text-[10px] font-medium">{AppStrings.get('navDevelopment', language)}</span>
+            <span className="text-[10px] font-medium">
+              {AppStrings.get("navDevelopment", language)}
+            </span>
           </>
         )}
       </NavLink>
@@ -107,7 +113,9 @@ export default function BottomNav() {
                 }
               />
             </div>
-            <span className="text-[10px] font-medium">{AppStrings.get('navESewa', language)}</span>
+            <span className="text-[10px] font-medium">
+              {AppStrings.get("navESewa", language)}
+            </span>
           </>
         )}
       </NavLink>
@@ -131,7 +139,9 @@ export default function BottomNav() {
                 }
               />
             </div>
-            <span className="text-[10px] font-medium">{AppStrings.get('navProfile', language)}</span>
+            <span className="text-[10px] font-medium">
+              {AppStrings.get("navProfile", language)}
+            </span>
           </>
         )}
       </NavLink>

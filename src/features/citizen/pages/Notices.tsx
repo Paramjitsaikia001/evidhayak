@@ -1,96 +1,156 @@
 
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ICONS } from '../../../constants/icons';
 import { useLanguage } from '../../../contexts/LanguageContext';
-
-const MOCK_NOTICES = [
-  {
-    id: 'n1',
-    title: 'New Traffic Regulations for NH-37',
-    description: 'Due to ongoing flyover construction, heavy vehicles will be diverted from 8 AM to 8 PM.',
-    level: 'high',
-    publishedAt: '2 hours ago',
-  },
-  {
-    id: 'n2',
-    title: 'Water Supply Disruption',
-    description: 'Water supply in Ward 14 will be disrupted tomorrow due to pipeline maintenance.',
-    level: 'emergency',
-    publishedAt: '5 hours ago',
-  },
-  {
-    id: 'n3',
-    title: 'Free Health Camp',
-    description: 'A free health camp is organized at the community hall this Sunday.',
-    level: 'low',
-    publishedAt: '1 day ago',
-  }
-];
+import { noticeApi } from '../../../api/noticeApi';
+import type { Notice } from '../../../api/noticeApi';
+import { format } from 'date-fns';
+import Loader from '../../../components/common/Loader';
 
 export default function Notices() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const getLevelStyle = (level: string) => {
-    switch (level) {
-      case 'emergency': return 'bg-red-50 border-red-500 text-red-700';
-      case 'high': return 'bg-orange-50 border-orange-500 text-orange-700';
-      case 'medium': return 'bg-yellow-50 border-yellow-500 text-yellow-700';
-      default: return 'bg-blue-50 border-blue-500 text-blue-700';
-    }
+  useEffect(() => {
+    const fetchNotices = async () => {
+      setLoading(true);
+      const res = await noticeApi.getNotices();
+      if (res.success && res.data) {
+        setNotices(res.data);
+      }
+      setLoading(false);
+    };
+    fetchNotices();
+  }, [language]);
+
+  const stripHtml = (html: string) => {
+    // Simple HTML strip if the user wants to hide tags, 
+    // but the screenshot showed raw tags. We will just render as text.
+    return html; 
   };
 
-  const getLevelLabel = (level: string) => {
-    if (language === 'as') {
-      switch (level) {
-        case 'emergency': return 'জৰুৰী';
-        case 'high': return 'উচ্চ';
-        case 'medium': return 'মধ্যমীয়া';
-        default: return 'সাধাৰণ';
-      }
+  const getLevelConfig = (level: string, emergency: boolean) => {
+    if (emergency) {
+      return {
+        accentColor: '#D32F2F',
+        bgColor: '#D32F2F',
+        label: t('marqueeEmergency') || 'EMERGENCY',
+        icon: <ICONS.complaint style={{ fontSize: 11 }} fill='currentColor' className="text-white" />,
+        filled: true,
+        textColor: 'text-white'
+      };
     }
-    return level.toUpperCase();
+    const lvl = level?.toLowerCase();
+    switch (lvl) {
+      case 'high':
+        return {
+          accentColor: '#E64A19',
+          bgColor: '#E64A19',
+          label: t('marqueeHigh') || 'HIGH PRIORITY',
+          icon: <ICONS.notification style={{ fontSize: 11 }} className="text-white" />,
+          filled: true,
+          textColor: 'text-white'
+        };
+      case 'medium':
+        return {
+          accentColor: '#F57C00',
+          bgColor: '#F57C00',
+          label: t('marqueeAlert') || 'ALERT',
+          icon: <ICONS.about style={{ fontSize: 11 }} className="text-white" />,
+          filled: true,
+          textColor: 'text-white'
+        };
+      default:
+        return {
+          accentColor: '#78909C',
+          bgColor: '#78909C1A', // 10% opacity
+          label: t('marqueeNotice') || 'NOTICE',
+          icon: <ICONS.announcement style={{ fontSize: 11 }} className="text-[#78909C]" />,
+          filled: false,
+          textColor: 'text-[#78909C]'
+        };
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-poppins pb-20">
-      <div className="bg-white px-4 pt-4 pb-4 shadow-sm z-10 sticky top-0">
-        <div className="flex items-center mb-1">
-          <button 
-            onClick={() => navigate(-1)}
-            className="p-2 -ml-2 text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
-          >
-            <ICONS.leftside className="text-xl" />
-          </button>
-          <h1 className="text-xl font-bold text-gray-900 ml-1">
-            {language === 'as' ? 'জাননীসমূহ' : 'Notices & Updates'}
+    <div className="min-h-screen bg-[#F7F8FA] flex flex-col font-poppins pb-20">
+      {/* App Bar */}
+      <div className="bg-white px-4 h-14 flex items-center shadow-sm z-10 sticky top-0">
+        <button 
+          onClick={() => navigate(-1)}
+          className="p-2 -ml-2 text-[#1A1A1A] rounded-full hover:bg-gray-100 transition-colors absolute"
+        >
+          <ICONS.leftside className="text-[20px]" />
+        </button>
+        <div className="flex-1 text-center">
+          <h1 className="text-[17px] font-bold text-[#1A1A1A]">
+            Notices
           </h1>
         </div>
       </div>
 
-      <div className="px-4 py-4 space-y-4">
-        {MOCK_NOTICES.map((notice) => (
-          <div 
-            key={notice.id} 
-            className={`bg-white rounded-2xl p-4 shadow-sm border-l-4 ${getLevelStyle(notice.level).split(' ')[1]} border-t border-b border-r border-gray-100`}
-          >
-            <div className="flex justify-between items-start mb-2">
-              <span className={`text-[10px] font-bold px-2 py-1 rounded ${getLevelStyle(notice.level).split(' ')[0]} ${getLevelStyle(notice.level).split(' ')[2]}`}>
-                {getLevelLabel(notice.level)}
-              </span>
-              <span className="text-xs text-gray-400">{notice.publishedAt}</span>
-            </div>
-            <h3 className="font-bold text-gray-900 text-[15px] mb-1.5 leading-tight">{notice.title}</h3>
-            <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{notice.description}</p>
-            
-            <button 
-              onClick={() => navigate(`/notice/${notice.id}`)}
-              className="mt-3 text-brand-orange text-sm font-semibold flex items-center"
-            >
-              Read More <ICONS.arrowForward style={{ fontSize: 16 }} className="ml-1" />
-            </button>
+      <div className="px-4 py-4 space-y-3">
+        {loading ? (
+          <div className="flex justify-center py-10"><Loader /></div>
+        ) : notices.length === 0 ? (
+          <div className="text-center py-10 text-gray-500">
+            {language === 'as' ? 'কোনো জাননী নাই' : 'No notices available.'}
           </div>
-        ))}
+        ) : (
+          notices.map((notice) => {
+            const config = getLevelConfig(notice.priority, notice.emergency);
+            return (
+              <div 
+                key={notice.id} 
+                onClick={() => navigate(`/notice/${notice.id}`, { state: { item: { ...notice, body: notice.description, createdAt: notice.publishedAt } } })}
+                className="bg-white rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] border border-[#E5E7EB] cursor-pointer"
+              >
+                {/* Badge Row */}
+                <div className="flex justify-between items-center mb-2.5">
+                  <div 
+                    className={`flex items-center gap-1 px-2 py-1 rounded-full ${!config.filled ? 'border border-[#78909C]/30' : ''}`}
+                    style={{ backgroundColor: config.bgColor }}
+                  >
+                    {config.icon}
+                    <span className={`text-[10px] font-extrabold tracking-wide ${config.textColor}`}>
+                      {config.label}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-medium text-[#B0B0B0]">
+                    {notice.publishedAt ? format(new Date(notice.publishedAt), 'dd MMM yyyy') : format(new Date(notice.createdAt), 'dd MMM yyyy')}
+                  </span>
+                </div>
+                
+                {/* Title */}
+                <h3 className="font-bold text-[#1A1A1A] text-[15px] leading-[1.35] mb-1.5">
+                  {notice.title}
+                </h3>
+                
+                {/* Description */}
+                {notice.description && (
+                  <>
+                    <p className="text-[13px] text-[#757575] line-clamp-2 leading-[1.45] mb-2.5">
+                      {stripHtml(notice.description)}
+                    </p>
+                    
+                    {/* View more link */}
+                    <div className="flex justify-end">
+                      <div className="flex items-center text-[#E08538]">
+                        <span className="text-[12px] font-bold mr-0.5">
+                          View more
+                        </span>
+                        <ICONS.arrowForward style={{ fontSize: 10 }} strokeWidth={2} />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );
